@@ -21,7 +21,7 @@
 .opening i:nth-child(2) { inset-block-end: 0; animation: open-down 0.9s 1.5s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
 .opening div { position: relative; display: grid; justify-items: center; gap: 18px; padding: 24px 40px; background: #05030a; font: 800 clamp(1.8rem, 1.2rem + 3vw, 3.2rem)/1.3 var(--display); animation: open-mark 1.6s ease-out forwards; }
 .opening .logo { width: 96px; height: 96px; }
-.opening .logo__arch { stroke-dasharray: 120; animation: open-draw 1.1s ease-out both; }
+.opening .logo__ring { stroke-dasharray: 120; animation: open-draw 1.1s ease-out both; }
 .opening .logo__star { transform-origin: center; transform-box: fill-box; animation: open-star 0.6s 0.7s var(--ease) both; }
 @keyframes open-up { to { transform: translateY(-101%); } }
 @keyframes open-down { to { transform: translateY(101%); } }

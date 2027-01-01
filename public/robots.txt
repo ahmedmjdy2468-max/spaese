@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://spaese.vercel.app/sitemap.xml

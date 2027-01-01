@@ -39,7 +39,7 @@ const missionCard = (m: Mission): string => `
 
 const agencyCard = (a: Agency): string => `
   <li class="agency glass reveal" data-entity="agency:${a.id}">
-    ${agencyDiagram(a)}
+    <img class="agency__photo" src="${{esa:'img/topics/asteroids.webp',jaxa:'img/topics/ceres.webp',mbrsc:'img/planets/thumb-mars.webp'}[a.id]}" alt="صورة حقيقية مرتبطة بـ${a.name}" width="640" height="420" loading="lazy" decoding="async">
     <h3>${a.name} <bdi lang="en" dir="ltr">${a.latin}</bdi></h3>
     <p>${rich(a.tagline)}</p>
     <p class="agency__place">${rich(a.place)}</p>
@@ -80,7 +80,7 @@ export const missionDetail = (m: Mission): string => `
 
 export const agencyDetail = (a: Agency): string => `
   <article class="detail">
-    <figure class="detail__photo detail__photo--dg">${agencyDiagram(a)}<figcaption>${rich(a.diagram)}. رسم توضيحي بلا مقياس.</figcaption></figure>
+    <figure class="detail__photo"><img src="${{esa:'img/topics/asteroids.webp',jaxa:'img/topics/ceres.webp',mbrsc:'img/planets/thumb-mars.webp'}[a.id]}" alt="صورة حقيقية مرتبطة بـ${a.name}" width="960" height="600"><figcaption>${rich(a.diagram)}. الصورة من ناسا.</figcaption></figure>
     <div class="detail__body">
       <p class="detail__kind">${rich(a.place)}</p>
       <h2 id="entity-title">${a.name} <bdi lang="en" dir="ltr">${a.latin}</bdi></h2>

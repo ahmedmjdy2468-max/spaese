@@ -4,8 +4,8 @@
 .nav__in { display: flex; align-items: center; gap: 20px; height: var(--nav); max-width: calc(var(--wide) + var(--pad) * 2); margin-inline: auto; padding-inline: var(--pad); }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 800 1.3125rem/1 var(--display); text-decoration: none; white-space: nowrap; }
 .logo { width: 34px; height: 34px; }
-.logo__arch { fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; }
-.logo__star { fill: var(--violet); }
+.logo__planet { fill: var(--violet); } .logo__ring { fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; } .logo__moon { fill: var(--gold); }
+.logo__star { fill: var(--gold); }
 .nav__links { margin-inline: auto; }
 .nav__links ul { display: flex; gap: 2px; }
 .nav__links a, .nav__more { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 11px; font-size: 1.0313rem; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; border-radius: 10px; transition: color 0.2s; }

@@ -11,7 +11,7 @@ import { addJob, onQuality, quality } from '../ticker.ts';
 /** Radius of the outermost orbit in map units. */
 const EDGE = 435;
 /** Evenly readable orbits for the default view. */
-const CLEAR = [62, 92, 126, 162, 238, 310, 375, EDGE];
+const CLEAR = [80, 110, 144, 180, 250, 318, 380, EDGE];
 const SIZE = [11, 16, 17, 13, 40, 34, 25, 25];
 const COLOR = ['#b3a89f', '#e8c27a', '#6fa8f2', '#dd7650', '#d9ab80', '#ecd08e', '#92dfe6', '#6a8cf0'];
 const SPEEDS = [
@@ -134,7 +134,8 @@ export const start = (): void => {
   const drawSun = (): void => {
     const [x, y] = toScreen(0, 0);
     const grow = clamp(cam.zoom ** 0.5, 0.8, 2.6);
-    const r = 26 * grow * (1 - spread * 0.45);
+    const mercuryOrbitPx = radius(bodies[0]!) * base() * cam.zoom;
+    const r = Math.min(26 * grow * (1 - spread * 0.45), Math.max(7, mercuryOrbitPx * 0.52));
     const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 3.4);
     halo.addColorStop(0, 'rgba(255,214,120,.55)');
     halo.addColorStop(0.35, 'rgba(245,170,60,.16)');

@@ -29,6 +29,6 @@ export const footer = (): string => `
     <div class="footer__base">
       <p><strong>${rich('بوابة الكون © 2027')}</strong></p>
       <p>${rich('خرائط الكواكب من')} <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">Solar System Scope</bdi></a> برخصة <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">CC BY 4.0</bdi></a>. الصور من ناسا ووكالة الفضاء الأوروبية والمرصد الأوروبي الجنوبي، وحقوق كل صورة مذكورة معها. هذا الموقع غير تابع لأي منها ولا معتمد منها.</p>
-      <a class="totop" href="#home">إلى الأعلى${icon('up')}</a>
+      <a class="totop" href="./">إلى الأعلى${icon('up')}</a>
     </div>
   </footer>`;

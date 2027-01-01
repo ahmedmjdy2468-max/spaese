@@ -30,4 +30,4 @@ export const icon = (name: IconName, cls = ''): string =>
   `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${PATHS[name]}</svg>`;
 
 export const logo = (): string =>
-  `<svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="logo__arch" d="M6 29V14.5a10 10 0 0 1 20 0V29"/><path class="logo__star" d="M16 8.5l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>`;
+  `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="logo__planet" cx="20" cy="20" r="8.5"/><ellipse class="logo__ring" cx="20" cy="20" rx="17" ry="6" transform="rotate(-18 20 20)"/><path class="logo__star" d="M32.5 3l1.1 2.9L36.5 7l-2.9 1.1L32.5 11l-1.1-2.9L28.5 7l2.9-1.1z"/><circle class="logo__moon" cx="6" cy="9" r="1.6"/></svg>`;

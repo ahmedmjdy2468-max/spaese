@@ -93,3 +93,7 @@
 | andromeda | [GSFC_20171208_Archive_e000833](https://images.nasa.gov/details/GSFC_20171208_Archive_e000833) | NASA, ESA, J. Dalcanton, PHAT Team, R. Gendler |
 
 صورة اليوم والمعرض يُحمّلان مباشرة من موقع ناسا وقت العرض، ويظهر صاحب الحق بجانب كل صورة.
+
+## النيازك والوكالات
+
+بطاقات النيازك والمذنبات والوكالات تستخدم صور المواضيع الحقيقية المذكورة أعلاه (comets PIA02137، asteroids PIA15678، meteorites PIA07269، ceres، sky) بدل الرسومات.
