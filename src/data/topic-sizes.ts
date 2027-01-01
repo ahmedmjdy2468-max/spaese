@@ -3,7 +3,7 @@ export const TOPIC_SIZE: Record<string, [number, number]> = {
   'andromeda': [1600, 374],
   'antennae': [1411, 1400],
   'asteroids': [715, 694],
-  'betelgeuse': [600, 600],
+  'betelgeuse': [1400, 1400],
   'black-holes': [1600, 900],
   'carina-nebula': [1600, 926],
   'ceres': [1400, 1400],
