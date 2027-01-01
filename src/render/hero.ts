@@ -1,3 +1,4 @@
+import { PAGES } from '../data/routes.ts';
 import { astrolabe } from './astrolabe.ts';
 import { icon, logo } from './icons.ts';
 
@@ -11,15 +12,21 @@ export const LINKS = [
   { id: 'lab', label: 'المختبر الكوني' },
 ];
 
-const links = (): string => LINKS.map((l) => `<li><a href="#${l.id}" data-nav="${l.id}">${l.label}</a></li>`).join('');
+const links = (): string => LINKS.map((l) => `<li><a href="./#${l.id}" data-nav="${l.id}">${l.label}</a></li>`).join('');
+const pages = (current: string, hints: boolean): string =>
+  PAGES.map((p) => `<li><a href="./${p.path}"${p.id === current ? ' aria-current="page"' : ''}>${p.label}${hints ? `<small>${p.hint}</small>` : ''}</a></li>`).join('');
 
-export const nav = (): string => `
+export const nav = (current: string): string => `
   <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
   <header class="nav" id="nav">
     <div class="nav__in">
-      <a class="brand" href="#home">${logo()}<span>بوابة الكون</span></a>
-      <nav class="nav__links" aria-label="أقسام الموقع"><ul>${links()}</ul></nav>
+      <a class="brand" href="./#home">${logo()}<span>بوابة الكون</span></a>
+      <nav class="nav__links" aria-label="أقسام الموقع">
+        <ul>${links()}</ul>
+        <button type="button" class="nav__more${PAGES.some((p) => p.id === current) ? ' is-here' : ''}" popovertarget="explore">تجارب${icon('down')}</button>
+        <div class="explore" id="explore" popover><ul>${pages(current, true)}</ul></div>
+      </nav>
       <div class="nav__actions">
         <button type="button" class="iconbtn" data-open-search aria-haspopup="dialog" aria-label="ابحث في الموسوعة" title="ابحث (/)">${icon('search')}</button>
         <button type="button" class="iconbtn" data-audio aria-pressed="false" aria-label="صوت الفضاء المحيطي" title="صوت الفضاء المحيطي">${icon('mute', 'is-off')}${icon('sound', 'is-on')}</button>
@@ -28,13 +35,14 @@ export const nav = (): string => `
     </div>
   </header>`;
 
-export const menu = (): string => `
+export const menu = (current: string): string => `
   <dialog class="menu" id="menu" aria-label="القائمة">
     <div class="menu__top">
       <span class="brand">${logo()}<span>بوابة الكون</span></span>
       <button type="button" class="iconbtn" data-close aria-label="أغلق القائمة">${icon('close')}</button>
     </div>
-    <nav aria-label="أقسام الموقع"><ul>${links()}</ul></nav>
+    <nav aria-label="أقسام الموسوعة"><ul>${links()}</ul></nav>
+    <nav aria-label="التجارب"><h2>تجارب</h2><ul>${pages(current, false)}</ul></nav>
   </dialog>`;
 
 export const hero = (): string => `

@@ -25,14 +25,14 @@ html { background: var(--void); scroll-behavior: smooth; scroll-padding-top: cal
 html.is-locked { overflow: hidden; scrollbar-gutter: stable; }
 body { margin: 0; color: var(--text); font: 400 1.125rem/1.85 var(--body); overflow-x: clip; }
 h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: 800; line-height: 1.35; text-wrap: balance; }
-h1 bdi, h2 bdi, h3 bdi { font-weight: 500; color: var(--muted); font-size: 0.68em; }
+h1 [lang='en'], h2 [lang='en'], h3 [lang='en'] { font-weight: 500; color: var(--muted); font-size: 0.68em; }
 p, ul, ol, dl, dd, figure, blockquote, fieldset { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
 p { text-wrap: pretty; }
 img, canvas, svg, video { display: block; max-width: 100%; }
 img { height: auto; }
 a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 main:focus { outline: none; }
@@ -45,10 +45,10 @@ main:focus { outline: none; }
 .skip:focus { transform: none; }
 
 .nebula { position: fixed; inset: 0; z-index: -2; background:
-  radial-gradient(60vmax 44vmax at 88% -8%, rgb(74 36 124 / 0.42), transparent 70%),
-  radial-gradient(52vmax 42vmax at 4% 58%, rgb(26 11 46 / 0.95), transparent 72%),
-  radial-gradient(40vmax 30vmax at 70% 108%, rgb(64 40 20 / 0.28), transparent 70%),
-  linear-gradient(180deg, var(--night), var(--void) 62%); }
+  radial-gradient(58vmax 40vmax at 90% -10%, rgb(64 38 100 / 0.3), transparent 70%),
+  radial-gradient(50vmax 40vmax at 2% 62%, rgb(24 28 58 / 0.55), transparent 72%),
+  radial-gradient(44vmax 30vmax at 74% 108%, rgb(74 48 22 / 0.26), transparent 70%),
+  linear-gradient(180deg, #0f0a1c, var(--void) 62%); }
 .stars { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .progress { position: fixed; z-index: 60; inset: 0 0 auto; height: 3px; pointer-events: none; }
 .progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-deep)); transform: scaleX(0); transform-origin: right; }

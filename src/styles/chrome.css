@@ -16,8 +16,8 @@
 [data-audio] .is-on, [data-audio][aria-pressed='true'] .is-off { display: none; }
 [data-audio][aria-pressed='true'] .is-on { display: block; }
 [data-audio][aria-pressed='true'] { color: var(--gold); }
-@media (max-width: 1179px) { .nav__links { display: none; } .nav__actions { margin-inline-start: auto !important; } }
-@media (min-width: 1180px) { .nav__burger { display: none; } }
+@media (max-width: 1239px) { .nav__links { display: none; } .nav__actions { margin-inline-start: auto !important; } }
+@media (min-width: 1240px) { .nav__burger { display: none; } }
 
 dialog { color: var(--text); border: 0; padding: 0; background: none; max-width: none; max-height: none; }
 dialog::backdrop { background: rgb(3 2 8 / 0.78); }

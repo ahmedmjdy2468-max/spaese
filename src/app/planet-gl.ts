@@ -46,7 +46,7 @@ void main(){
   vec3 col=tex*(day*limb*1.35+.012);
   float rim=pow(1.-z,2.6);
   col+=uGlow*rim*(.08+1.15*smoothstep(-.35,.7,ndl))*.85;
-  col+=vec3(.42,.16,.85)*rim*smoothstep(.1,-.8,ndl)*.35;
+  col+=vec3(.42,.16,.85)*rim*smoothstep(.1,-.8,ndl)*.14;
 
   if(uHasRing>.5 && Lb.y*b.y<0.){
     vec3 h=b-Lb*(b.y/Lb.y);
@@ -78,35 +78,6 @@ void main(){
   o=acc*clamp(edge,0.,1.);
 }`;
 
-const BAKE = `#version 300 es
-precision highp float;
-uniform vec2 uRes; out vec4 o;
-float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
-  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
-             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*noise(p);p=p*2.03+7.1;a*=.5;}return s;}
-void main(){
-  vec2 uv=gl_FragCoord.xy/uRes;
-  float lon=uv.x*6.2831853, lat=(.5-uv.y)*3.14159265;
-  vec3 s=vec3(cos(lat)*cos(lon),sin(lat),cos(lat)*sin(lon));
-  vec3 warp=vec3(fbm(s*3.1+4.),fbm(s*3.1+19.),fbm(s*3.1+41.))-.5;
-  float y=lat*1.9+warp.y*.34+.10*fbm(s*vec3(7.,2.,7.)+warp*2.);
-  float band=.5+.5*sin(y*9.5)+.28*sin(y*23.+1.7)+.14*sin(y*51.);
-  float fine=fbm(vec3(s.x*3.,y*17.,s.z*3.)+warp*2.6);
-  float t=clamp(band*.62+fine*.62-.18,0.,1.);
-  vec3 deep=vec3(.20,.07,.42), violet=vec3(.50,.25,.86), rose=vec3(.84,.50,.78), gold=vec3(.98,.80,.50);
-  vec3 c=mix(deep,violet,smoothstep(.05,.42,t));
-  c=mix(c,rose,smoothstep(.45,.70,t)*.85);
-  c=mix(c,gold,smoothstep(.66,.98,t));
-  vec2 st=vec2(mod(lon-2.3+3.14159,6.2831853)-3.14159,(lat+.34)*2.1);
-  float e=length(st*vec2(1.,1.25));
-  float swirl=.5+.5*sin(e*34.-atan(st.y,st.x)*2.+fine*5.);
-  c=mix(c,mix(vec3(.99,.86,.62),vec3(.72,.34,.70),swirl),smoothstep(.34,.20,e)*.85);
-  c*=.78+.44*fine;
-  o=vec4(c,1.);
-}`;
-
 const NAMES = ['uRes', 'uMap', 'uRing', 'uRadius', 'uTilt', 'uLean', 'uSpin', 'uLight', 'uGlow', 'uHasRing', 'uBand', 'uBoost'] as const;
 
 interface Body {
@@ -123,25 +94,7 @@ interface Body {
   boost: number;
 }
 
-const RAD = Math.PI / 180;
-
-/** Ring-opacity profile for the hero world: gold lanes, a violet gap, then a faint outer band. */
-const heroRing = (): Uint8Array<ArrayBuffer> => {
-  const n = 1024;
-  const out = new Uint8Array(n * 4);
-  for (let i = 0; i < n; i++) {
-    const t = i / (n - 1);
-    const lane = 0.5 + 0.28 * Math.sin(t * 61) + 0.16 * Math.sin(t * 173 + 2) + 0.1 * Math.sin(t * 389);
-    const gap = Math.abs(t - 0.62) < 0.028 ? 0.05 : Math.abs(t - 0.86) < 0.008 ? 0.12 : 1;
-    const body = Math.min(1, t * 7) * (t > 0.64 ? 0.62 : 1) * Math.min(1, (1 - t) * 9);
-    const a = Math.max(0, Math.min(1, lane * gap * body * 1.15));
-    const warm = 0.5 + 0.5 * Math.sin(t * 17 + 0.6);
-    const rgb = [0.78 + 0.22 * warm, 0.62 + 0.2 * warm, 0.74 - 0.3 * warm];
-    rgb.forEach((c, k) => (out[i * 4 + k] = Math.round(c * a * 255)));
-    out[i * 4 + 3] = Math.round(a * 255);
-  }
-  return out;
-};
+export const RAD = Math.PI / 180;
 
 /** Draws ray-cast planets on one WebGL2 canvas. Callers may copy the result to 2D canvases. */
 export class PlanetRenderer {
@@ -195,34 +148,7 @@ export class PlanetRenderer {
     if (mip) gl.generateMipmap(gl.TEXTURE_2D);
   }
 
-  /** The hero world is painted once by a shader, so it needs no image download. */
-  addHero(): void {
-    const { gl } = this;
-    const w = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number);
-    const map = this.texture(gl.REPEAT, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, w / 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    const fbo = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, map, 0);
-    const bake = compile(gl, FULLSCREEN, BAKE);
-    gl.useProgram(bake);
-    gl.viewport(0, 0, w, w / 2);
-    gl.uniform2f(gl.getUniformLocation(bake, 'uRes'), w, w / 2);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.deleteFramebuffer(fbo);
-    gl.deleteProgram(bake);
-    gl.bindTexture(gl.TEXTURE_2D, map);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    const ring = this.texture(gl.CLAMP_TO_EDGE, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, heroRing());
-    this.bodies.set('hero', {
-      map, ring, ready: true, radius: 0.44, tilt: 17 * RAD, lean: 17 * RAD,
-      light: [0.72, 0.46, 0.5], glow: [0.72, 0.42, 1], hasRing: true, band: [1.32, 2.2], boost: 1.15,
-    });
-  }
-
-  load(id: string): Promise<void> {
+  load(id: string, pose: Partial<Pick<Body, 'radius' | 'tilt' | 'lean' | 'light' | 'boost'>> = {}): Promise<void> {
     const known = this.waiting.get(id);
     if (known) return known;
     const planet = PLANETS.find((p) => p.id === id);
@@ -239,6 +165,7 @@ export class PlanetRenderer {
       hasRing: Boolean(planet?.look.ring),
       band: [1.24, 2.27],
       boost: id === 'moon' || id === 'mercury' ? 1.5 : 1.25,
+      ...pose,
     };
     this.bodies.set(id, body);
     const jobs = [this.upload(body.map, `img/planets/${id}-map.webp`, false, true)];

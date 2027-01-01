@@ -24,11 +24,12 @@ export const store = {
       return null;
     }
   },
-  set(key: string, value: string): void {
+  set(key: string, value: string): boolean {
     try {
       localStorage.setItem(key, value);
+      return true;
     } catch {
-      return;
+      return false;
     }
   },
 };

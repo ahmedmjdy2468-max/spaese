@@ -35,3 +35,10 @@ export const placeOf = (id: string, at: Date): Place => {
   const speedKmS = Math.sqrt((GM_SUN / AU_KM) * (2 / distanceAu - 1 / a));
   return { longitude: truth + peri * RAD, distanceAu, speedKmS };
 };
+
+/** Shape of an orbit: semi-major axis in au, eccentricity, and the direction of its closest point in radians. */
+export const shapeOf = (id: string): { a: number; e: number; peri: number } => {
+  const el = ELEMENTS[id];
+  if (!el) throw new Error(`No orbital elements for ${id}`);
+  return { a: el[0], e: el[1], peri: el[3] * RAD };
+};

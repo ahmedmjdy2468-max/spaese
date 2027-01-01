@@ -36,3 +36,14 @@ export const sourceLink = (s: Source): string =>
 
 export const thumb = (id: string, size = 48): string =>
   `<img class="thumb" src="img/planets/thumb-${id}.webp" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
+
+/** Save and share buttons. The data attributes carry all that the saved list needs to show the entry later. */
+export const actions = (ref: string, name: string, hint: string, img: string, href: string): string => {
+  const data = `data-ref="${esc(ref)}" data-name="${esc(name)}" data-hint="${esc(hint)}" data-img="${esc(img)}" data-href="${esc(href)}"`;
+  return `
+    <button type="button" class="iconbtn" data-save aria-pressed="false" aria-label="احفظ ${esc(name)} في المفضلة" title="المفضلة" ${data}>${icon('save')}</button>
+    <button type="button" class="iconbtn" data-share aria-label="شارك ${esc(name)}" title="مشاركة" ${data}>${icon('share')}</button>`;
+};
+
+export const references = (list: Source[]): string => `
+  <section class="refs"><h2>المراجع</h2><ul>${list.map((s) => `<li>${sourceLink(s)}</li>`).join('')}</ul></section>`;

@@ -1,53 +1,82 @@
-import { EVENTS } from '../data/meteors.ts';
-import { ORBITS } from '../data/satellites.ts';
-import { eventPanel } from '../render/meteors.ts';
-import { orbitPanel } from '../render/satellites.ts';
-import { setupApod } from './apod.ts';
 import { setupAudio } from './audio.ts';
-import { setupDialogs } from './dialogs.ts';
-import { setupEntities } from './entity.ts';
+import { closeDialog, setupDialogs } from './dialogs.ts';
 import { $, $$ } from './env.ts';
-import { setupFilters } from './filters.ts';
-import { setupLab } from './lab.ts';
 import { setupPage } from './page.ts';
-import { startPlanets } from './planets-stage.ts';
-import { setupSearch } from './search.ts';
+import { setupSaved } from './saved.ts';
 import { startStarfield } from './starfield.ts';
-import { setupTabs } from './tabs.ts';
-import { startTelemetry } from './telemetry.ts';
-import { setupTrivia } from './trivia.ts';
 
-const selectEvent = setupTabs('event', (id) => {
-  const event = EVENTS.find((e) => e.id === id);
-  if (event) $('#event-panel').innerHTML = eventPanel(event);
-  for (const g of $$<SVGGElement>('[data-sky]')) g.classList.toggle('is-on', g.dataset.sky === id);
-});
-selectEvent('chicxulub');
+const PAGE: Record<string, () => Promise<{ start: () => void }>> = {
+  home: () => import('./pages/home.ts'),
+  map: () => import('./pages/map.ts'),
+  atlas: () => import('./pages/atlas.ts'),
+  'black-hole': () => import('./pages/black-hole.ts'),
+  missions: () => import('./pages/missions.ts'),
+  news: () => import('./pages/news.ts'),
+  gallery: () => import('./pages/gallery.ts'),
+  saved: () => import('./pages/saved.ts'),
+  entity: () => import('./pages/entity.ts'),
+};
 
-const selectOrbit = setupTabs('orbit', (id) => {
-  const orbit = ORBITS.find((o) => o.id === id);
-  if (orbit) $('#orbit-panel').innerHTML = orbitPanel(orbit);
-  for (const r of $$('[data-ring]')) r.classList.toggle('is-on', r.dataset.ring === id);
-});
-selectOrbit('leo');
+const setupOpening = (): void => {
+  const root = document.documentElement;
+  if (!root.classList.contains('is-opening')) return;
+  const veil = document.querySelector('#opening');
+  const end = (): void => root.classList.remove('is-opening');
+  if (!veil) return end();
+  veil.addEventListener('animationend', (e) => e.target === veil && end());
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const) window.addEventListener(type, end, { once: true, passive: true });
+};
 
+let openSearch: Promise<() => void> | undefined;
+const search = async (): Promise<void> => {
+  const menu = $<HTMLDialogElement>('#menu');
+  if (menu.open) closeDialog(menu);
+  openSearch ??= import('./search.ts').then((m) => m.createSearch());
+  (await openSearch)();
+};
+
+const setupSearch = (): void => {
+  for (const b of $$('[data-open-search]')) b.addEventListener('click', () => void search());
+  document.addEventListener('keydown', (e) => {
+    const typing = (e.target as Element).matches?.('input,textarea,select');
+    const slash = (e.key === '/' || e.code === 'Slash') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+    const combo = e.code === 'KeyK' && (e.ctrlKey || e.metaKey);
+    if (!slash && !combo) return;
+    e.preventDefault();
+    void search();
+  });
+};
+
+const openEntity = async (ref: string): Promise<void> => (await import('./entity.ts')).openEntity(ref);
+
+const setupEntities = (): void => {
+  document.addEventListener('click', (e) => {
+    const ref = (e.target as Element).closest('[data-open]')?.getAttribute('data-open');
+    if (ref) void openEntity(ref);
+  });
+  document.addEventListener('keydown', (e) => {
+    const hit = e.target as Element;
+    if ((e.key === 'Enter' || e.key === ' ') && hit.matches('g[data-open]')) {
+      e.preventDefault();
+      void openEntity(hit.getAttribute('data-open') ?? '');
+    }
+  });
+};
+
+setupOpening();
 setupPage();
 setupDialogs();
 setupEntities();
-setupFilters();
-setupLab();
-setupSearch(selectEvent);
-setupTrivia();
+setupSearch();
+setupSaved();
 setupAudio();
-setupApod();
-startTelemetry();
 
 /** Graphics are an enhancement: a driver failure must not take the rest of the site down. */
-for (const start of [startStarfield, startPlanets]) {
-  try {
-    start();
-  } catch (e) {
-    document.documentElement.dataset.webgl = 'off';
-    console.warn('Canvas effects are unavailable', e);
-  }
+try {
+  startStarfield();
+} catch (e) {
+  document.documentElement.dataset.webgl = 'off';
+  console.warn('The starfield is unavailable', e);
 }
+
+void PAGE[document.body.dataset.page ?? '']?.().then((m) => m.start());

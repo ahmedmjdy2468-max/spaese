@@ -1,6 +1,8 @@
-import { CRAFTS, DESTINATIONS, EARTH_YEAR, LIGHT_KMH, LUNAR_DAY, WORLDS, type Craft, type Destination } from '../data/lab.ts';
+import { BODIES, CRAFTS, DESTINATIONS, EARTH_YEAR, LIGHT_KMH, LUNAR_DAY, TRIPS, WORLDS, type Craft, type Destination } from '../data/lab.ts';
+import { icon } from '../render/icons.ts';
 import { count, DAYS, fmt, HOURS, MINUTES, rich, SECONDS, trim, YEARS, type Noun } from '../render/text.ts';
 import { $, $$, reduced } from './env.ts';
+import { addJob } from './ticker.ts';
 
 interface Field {
   input: HTMLInputElement;
@@ -141,7 +143,102 @@ const setupRace = (): void => {
   update();
 };
 
+const setupSizes = (): void => {
+  const a = $<HTMLSelectElement>('#size-a');
+  const b = $<HTMLSelectElement>('#size-b');
+  const view = $('#size-view');
+  const show = (): void => {
+    const pair = [a, b].map((s) => BODIES.find((x) => x.id === s.value) ?? BODIES[0]!);
+    const [one, two] = pair as [(typeof BODIES)[number], (typeof BODIES)[number]];
+    const large = one.km >= two.km ? one : two;
+    const small = large === one ? two : one;
+    /** The pair is measured against the width of the view, so it fits every screen. */
+    const share = Math.min(0.62, 0.8 / (1 + small.km / large.km));
+    view.innerHTML = pair
+      .map((x) => {
+        const d = (x.km / large.km) * share * 100;
+        return `<figure class="is-${x.id}" style="--d:${d.toFixed(3)}cqw;--s:${(d / x.disc).toFixed(3)}cqw"><span><img src="${x.img}" alt="" width="420" height="420"></span><figcaption>${x.name}<bdi dir="rtl">${rich(`${fmt(x.km)} كم`)}</bdi></figcaption></figure>`;
+      })
+      .join('');
+    const ratio = large.km / small.km;
+    $('#size-note').innerHTML = rich(
+      ratio === 1
+        ? 'اخترت الجرم نفسه مرتين. جرّب اثنين مختلفين.'
+        : `قطر ${large.name} يعادل ${trim(ratio, 1)} من قطر ${small.name}، ويتسع حجمه لنحو ${ratio ** 3 < 10 ? trim(ratio ** 3, 1) : fmt(Number((ratio ** 3).toPrecision(2)))} كرة بحجمه.`,
+    );
+  };
+  for (const s of [a, b]) s.addEventListener('change', show);
+  show();
+};
+
+const LIGHT_KMS = LIGHT_KMH / 3600;
+
+const lightTime = (km: number): string => {
+  const s = km / LIGHT_KMS;
+  return s < 60 ? `${trim(s, 2)} ثانية` : s < 3600 ? `${trim(s / 60, 1)} دقيقة` : `${trim(s / 3600, 1)} ساعة`;
+};
+
+const setupLightRun = (): void => {
+  const track = $('#light-track');
+  const clock = $('#light-clock');
+  const state = $('#light-state');
+  const go = $('#light-go');
+  const rate = $<HTMLSelectElement>('#light-rate');
+  const chips = $$<HTMLButtonElement>('#light-trips button');
+  let trip = TRIPS[0]!;
+  let elapsed = 0;
+  let stop: (() => void) | null = null;
+
+  const end = (): number => trip.stops.at(-1)!.km;
+  const time = (s: number): string => {
+    const whole = Math.floor(s);
+    const pad = (n: number): string => String(n).padStart(2, '0');
+    return trip.id === 'moon' ? s.toFixed(2) : `${pad(Math.floor(whole / 3600))}:${pad(Math.floor(whole / 60) % 60)}:${pad(whole % 60)}`;
+  };
+  const paint = (): void => {
+    const km = Math.min(elapsed * LIGHT_KMS, end());
+    track.style.setProperty('--at', `${(km / end()) * 100}%`);
+    clock.innerHTML = `<bdi dir="ltr">${time(km / LIGHT_KMS)}</bdi>${trip.id === 'moon' ? ' ثانية' : ''}`;
+    const passed = trip.stops.filter((s) => s.km <= km + 1).at(-1);
+    for (const el of $$('.lightrun [data-stop]')) el.classList.toggle('is-lit', Number(el.dataset.stop) <= km + 1);
+    const text = km >= end() ? `وصل إلى ${passed?.name}` : passed ? `تجاوز ${passed.name}` : elapsed ? `في الطريق من ${trip.from}` : 'جاهز للانطلاق';
+    if (state.textContent !== text) state.textContent = text;
+  };
+  const halt = (): void => {
+    stop?.();
+    stop = null;
+    go.innerHTML = `${elapsed ? 'أعد الإطلاق' : 'أطلق الضوء'}${icon(elapsed ? 'replay' : 'forward')}`;
+  };
+  const pick = (id: string): void => {
+    trip = TRIPS.find((t) => t.id === id) ?? trip;
+    elapsed = 0;
+    for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.trip === trip.id));
+    rate.value = trip.id === 'moon' ? '1' : trip.id === 'inner' ? '100' : '1000';
+    track.innerHTML = `<i class="lightrun__beam"></i><span style="--x:0%" class="is-lit">${trip.from}</span>${trip.stops.map((s) => `<span data-stop="${s.km}" style="--x:${((s.km / end()) * 100).toFixed(2)}%">${s.name}</span>`).join('')}`;
+    $('#light-stops').innerHTML = trip.stops.map((s) => `<li data-stop="${s.km}"><span>${s.name}</span><b>${rich(lightTime(s.km))}</b></li>`).join('');
+    halt();
+    paint();
+  };
+  for (const c of chips) c.addEventListener('click', () => pick(c.dataset.trip ?? 'moon'));
+  go.addEventListener('click', () => {
+    if (stop) {
+      halt();
+      return;
+    }
+    elapsed = 0;
+    go.innerHTML = `أوقف${icon('pause')}`;
+    stop = addJob((_now, dt) => {
+      elapsed += (dt / 1000) * Number(rate.value);
+      paint();
+      if (elapsed * LIGHT_KMS >= end()) halt();
+    });
+  });
+  pick('moon');
+};
+
 export const setupLab = (): void => {
   setupCalculator();
   setupRace();
+  setupSizes();
+  setupLightRun();
 };

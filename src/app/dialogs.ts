@@ -64,7 +64,7 @@ export const setupDialogs = (): void => {
   const menu = $<HTMLDialogElement>('#menu');
   $('[data-open-menu]').addEventListener('click', () => openDialog(menu));
   $$('a', menu).forEach((a) => a.addEventListener('click', () => closeDialog(menu, false)));
-  window.matchMedia('(min-width: 1180px)').addEventListener('change', (e) => {
+  window.matchMedia('(min-width: 1240px)').addEventListener('change', (e) => {
     if (e.matches && menu.open) closeDialog(menu);
   });
 };

@@ -1,21 +1,22 @@
 import { $, $$, reduced } from './env.ts';
 
 /** Filters a card grid and slides the remaining cards to their new places. */
-const setup = (group: string, gridSel: string, matches: (card: HTMLElement, value: string) => boolean, after: (value: string, shown: number) => void): void => {
+export const setupFilter = (
+  group: string,
+  gridSel: string,
+  matches: (card: HTMLElement, value: string) => boolean,
+  after: (value: string) => void = () => undefined,
+): void => {
   const buttons = $$<HTMLButtonElement>(`[data-filter="${group}"] button`);
   const cards = [...$(gridSel).children] as HTMLElement[];
   const apply = (value: string): void => {
     const before = new Map(cards.filter((c) => !c.hidden).map((c) => [c, c.getBoundingClientRect()]));
-    let shown = 0;
     for (const c of cards) {
       c.hidden = value !== 'all' && !matches(c, value);
-      if (!c.hidden) {
-        shown += 1;
-        c.classList.add('is-in');
-      }
+      if (!c.hidden) c.classList.add('is-in');
     }
     for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.value === value));
-    after(value, shown);
+    after(value);
     if (reduced()) return;
     for (const c of cards) {
       if (c.hidden) continue;
@@ -38,7 +39,7 @@ const PLANET_NOTE: Record<string, string> = {
 };
 
 export const setupFilters = (): void => {
-  setup(
+  setupFilter(
     'planets',
     '#planets-grid',
     (c, v) => c.dataset.cls === v,
@@ -47,10 +48,9 @@ export const setupFilters = (): void => {
       for (const g of $$<SVGGElement>('.orrery__planet')) g.classList.toggle('is-dim', v !== 'all' && g.dataset.cls !== v);
     },
   );
-  setup(
+  setupFilter(
     'people',
     '#people-grid',
     (c, v) => (c.dataset.tags ?? '').split(' ').includes(v),
-    () => undefined,
   );
 };

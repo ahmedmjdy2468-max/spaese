@@ -1,7 +1,7 @@
-import { CRAFTS, DESTINATIONS, WORLDS } from '../data/lab.ts';
+import { BODIES, CRAFTS, DESTINATIONS, RATES, TRIPS, WORLDS } from '../data/lab.ts';
 import { icon } from './icons.ts';
 import { head, thumb } from './parts.ts';
-import { rich } from './text.ts';
+import { fmt, rich } from './text.ts';
 
 const field = (id: string, label: string, unit: string, min: number, max: number, value: number): string => `
   <div class="field">
@@ -10,6 +10,8 @@ const field = (id: string, label: string, unit: string, min: number, max: number
     <input type="range" min="${min}" max="${max}" step="1" value="${value}" aria-label="${label}" data-for="${id}">
     <p class="field__err" id="${id}-err" role="alert"></p>
   </div>`;
+
+const options = (on: string): string => BODIES.map((b) => `<option value="${b.id}"${b.id === on ? ' selected' : ''}>${b.name}</option>`).join('');
 
 export const lab = (): string => `
   <section class="section" id="lab" aria-labelledby="lab-title">
@@ -56,5 +58,29 @@ export const lab = (): string => `
         <button type="button" class="btn btn--line" id="race-go">${icon('replay')}أعد السباق</button>
       </div>
       <p class="note" id="race-assume"></p>
+    </div>
+
+    <div class="labtwo">
+      <div class="sizes glass reveal">
+        <h3>ضع عالمين جنبًا إلى جنب</h3>
+        <div class="sizes__pick">
+          <label>الأول<select id="size-a">${options('earth')}</select></label>
+          <label>الثاني<select id="size-b">${options('jupiter')}</select></label>
+        </div>
+        <div class="sizes__view" id="size-view"></div>
+        <p id="size-note" role="status"></p>
+      </div>
+      <div class="lightrun glass reveal">
+        <h3>سابق الضوء</h3>
+        <p class="lightrun__intro">حتى أسرع شيء في الكون يحتاج إلى وقت. اختر رحلة وراقب الساعة.</p>
+        <div class="chips" role="group" aria-label="اختر الرحلة" id="light-trips">${TRIPS.map((t, i) => `<button type="button" class="chip" data-trip="${t.id}" aria-pressed="${i === 0}">${t.name}</button>`).join('')}</div>
+        <div class="lightrun__track" id="light-track" aria-hidden="true"></div>
+        <ul class="lightrun__stops" id="light-stops"></ul>
+        <p class="lightrun__clock"><output id="light-clock"></output><span id="light-state" role="status"></span></p>
+        <div class="lightrun__ctl">
+          <button type="button" class="btn btn--gold" id="light-go">أطلق الضوء${icon('forward')}</button>
+          <label>سرعة العرض<select id="light-rate">${RATES.map((r) => `<option value="${r}">${r === 1 ? 'الزمن الحقيقي' : `أسرع ${fmt(r)} مرة`}</option>`).join('')}</select></label>
+        </div>
+      </div>
     </div>
   </section>`;

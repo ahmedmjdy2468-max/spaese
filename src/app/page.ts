@@ -22,7 +22,8 @@ const setupScroll = (): void => {
 
 const setupSpy = (): void => {
   const links = $$('[data-nav]');
-  const sections = [...new Set(links.map((l) => l.dataset.nav ?? ''))].map((id) => $(`#${id}`));
+  const sections = [...new Set(links.map((l) => l.dataset.nav ?? ''))].flatMap((id) => document.querySelector(`#${id}`) ?? []);
+  if (sections.length < 2) return;
   const mark = (id: string): void => {
     for (const l of links) {
       if (l.dataset.nav === id) l.setAttribute('aria-current', 'true');
@@ -73,9 +74,24 @@ const setupGlow = (): void => {
   );
 };
 
+/** Places the "experiences" panel under its button. */
+const setupExplore = (): void => {
+  const panel = $('#explore');
+  const button = $('.nav__more');
+  panel.addEventListener('beforetoggle', (e) => {
+    if (e.newState !== 'open') return;
+    const r = button.getBoundingClientRect();
+    panel.style.top = `${r.bottom + 10}px`;
+    panel.style.left = `${Math.max(16, r.left + r.width / 2 - 170)}px`;
+  });
+  panel.addEventListener('toggle', (e) => button.classList.toggle('is-open', e.newState === 'open'));
+  window.addEventListener('scroll', () => panel.matches(':popover-open') && panel.hidePopover(), { passive: true });
+};
+
 export const setupPage = (): void => {
   setupScroll();
   setupSpy();
   setupReveal();
   setupGlow();
+  setupExplore();
 };

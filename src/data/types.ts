@@ -1,4 +1,4 @@
-export type Kind = 'planet' | 'mission' | 'agency' | 'satellite' | 'event' | 'term' | 'person';
+export type Kind = 'planet' | 'mission' | 'agency' | 'satellite' | 'event' | 'term' | 'person' | 'topic' | 'page';
 
 export interface Stat {
   label: string;

@@ -1,6 +1,6 @@
 import { PLANETS } from '../data/planets.ts';
 import { $, $$, onMotionChange, reduced } from './env.ts';
-import { PlanetRenderer } from './planet-gl.ts';
+import { PlanetRenderer, RAD } from './planet-gl.ts';
 import { addJob, onQuality, quality } from './ticker.ts';
 
 interface Target {
@@ -80,7 +80,7 @@ const startHero = (): void => {
     document.documentElement.dataset.webgl = 'off';
     return;
   }
-  hero.addHero();
+  const ready = hero.load('saturn', { radius: 0.43, tilt: 17 * RAD, lean: 15 * RAD, light: [0.74, 0.44, 0.5], boost: 0.82 });
   const sway: [number, number] = [0, 0];
   const aim: [number, number] = [0, 0];
   let spin = 0.1;
@@ -95,7 +95,7 @@ const startHero = (): void => {
       canvas.width = size;
       canvas.height = size;
     }
-    if (hero.draw('hero', size, size, spin, sway)) canvas.classList.add('is-live');
+    if (hero.draw('saturn', size, size, spin, sway)) canvas.classList.add('is-live');
   };
   const frame = (_now: number, dt: number): void => {
     if (!visible) return;
@@ -110,7 +110,7 @@ const startHero = (): void => {
   const sync = (): void => {
     stop?.();
     stop = null;
-    if (reduced()) draw();
+    if (reduced()) void ready.then(draw, () => undefined);
     else stop = addJob(frame);
   };
   new IntersectionObserver((e) => {
@@ -134,9 +134,18 @@ const startHero = (): void => {
   sync();
 };
 
+/** Draws every planet canvas on the page, and the ringed hero planet where there is one. */
 export const startPlanets = (): void => {
-  startHero();
+  if (document.querySelector('#hero-canvas')) startHero();
+  for (const c of $$<HTMLCanvasElement>('canvas[data-planet-stage]')) attachPlanet(c, c.dataset.planetStage ?? '');
   for (const c of $$<HTMLCanvasElement>('canvas[data-planet]')) attachPlanet(c, c.dataset.planet ?? '');
+  spinPlanets();
+};
+
+let spinning = false;
+export const spinPlanets = (): void => {
+  if (spinning) return;
+  spinning = true;
   addJob((now) => {
     if (reduced()) return;
     for (const t of targets.values()) {

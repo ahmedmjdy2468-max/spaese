@@ -40,3 +40,11 @@ export const DAYS: Noun = { one: 'يوم واحد', two: 'يومان', few: 'أ�
 export const HOURS: Noun = { one: 'ساعة واحدة', two: 'ساعتان', few: 'ساعات', many: 'ساعة', genitive: 'ساعة' };
 export const MINUTES: Noun = { one: 'دقيقة واحدة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة', genitive: 'دقيقة' };
 export const SECONDS: Noun = { one: 'ثانية واحدة', two: 'ثانيتان', few: 'ثوانٍ', many: 'ثانية', genitive: 'ثانية' };
+
+/** "2026-12-18" becomes "18 ديسمبر 2026". */
+export const dateAr = (iso: string): string => {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(d.getTime())
+    ? ''
+    : new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
+};
