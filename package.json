@@ -1,0 +1,19 @@
+{
+  "name": "cosmos-gate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "بوابة الكون: موسوعة فضائية عربية تفاعلية",
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  }
+}
