@@ -85,15 +85,31 @@ const sunNow = (): void => {
   roll('sun', (earth.distanceAu * AU_KM) / 1e6, 1800);
 };
 
+type Box = [x: number, y: number, halfWidth: number, halfHeight: number];
+const overlap = (a: Box, b: Box): number =>
+  Math.max(0, a[2] + b[2] - Math.abs(a[0] - b[0])) * Math.max(0, a[3] + b[3] - Math.abs(a[1] - b[1]));
+
 const placePlanets = (): void => {
-  PLANETS.forEach((p, i) => {
-    const { longitude } = placeOf(p.id, new Date());
+  const now = new Date();
+  const spots = PLANETS.map((p, i) => {
+    const { longitude } = placeOf(p.id, now);
     const r = ORRERY_RADII[i] ?? 0;
-    $<SVGGElement>(`[data-orbit="${p.id}"]`).setAttribute(
-      'transform',
-      `translate(${(r * Math.cos(longitude)).toFixed(1)} ${(-r * Math.sin(longitude)).toFixed(1)})`,
-    );
+    const group = $<SVGGElement>(`[data-orbit="${p.id}"]`);
+    const dot = Number($('.orrery__dot', group).getAttribute('r'));
+    return { p, group, dot, x: r * Math.cos(longitude), y: -r * Math.sin(longitude) };
   });
+  const taken: Box[] = [[0, 0, 30, 30], ...spots.map(({ x, y, dot }): Box => [x, y, dot + 3, dot + 3])];
+  for (const { p, group, dot, x, y } of spots) {
+    group.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    const width = p.name.length * 5.6 + 4;
+    const sides = [-(dot + 15), dot + 18].map((dy) => {
+      const box: Box = [x, y + dy, width, 11];
+      return { dy, box, cost: taken.reduce((sum, other) => sum + overlap(box, other), 0) };
+    });
+    const best = sides[0]!.cost <= sides[1]!.cost ? sides[0]! : sides[1]!;
+    $('text', group).setAttribute('y', (best.dy + 6).toFixed(1));
+    taken.push(best.box);
+  }
 };
 
 export const startTelemetry = (): void => {

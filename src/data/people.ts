@@ -35,7 +35,7 @@ export const PEOPLE: Person[] = [
     quote: {
       text: 'هذه خطوة صغيرة لإنسان، وقفزة عملاقة للبشرية.',
       note: 'ترجمة عن الإنجليزية، من بث الهبوط على القمر، يوليو 1969',
-      source: { label: 'ناسا: أبولو 11', url: 'https://www.nasa.gov/mission/apollo-11/' },
+      source: { label: 'ناسا: خطوة صغيرة وقفزة عملاقة', url: 'https://www.nasa.gov/history/50-years-ago-one-small-step-one-giant-leap/' },
     },
     milestones: [
       { when: '1966', text: 'قاد «جيميني 8» ونفذ أول التحام بين مركبتين في المدار.' },
@@ -56,7 +56,7 @@ export const PEOPLE: Person[] = [
     quote: {
       text: 'هيا بنا!',
       note: 'ترجمة عن الروسية «Поехали!»، لحظة إقلاع «فوستوك 1»، 12 أبريل 1961',
-      source: { label: 'وكالة الفضاء الأوروبية: يوري غاغارين', url: 'https://www.esa.int/About_Us/ESA_history/50_years_of_humans_in_space/Yuri_Gagarin' },
+      source: { label: 'ناسا: ذكرى يوري غاغارين', url: 'https://www.nasa.gov/history/remembering-yuri-gagarin-50-years-later/' },
     },
     milestones: [
       { when: '1960', text: 'اختير ضمن أول مجموعة من رواد الفضاء السوفييت.' },

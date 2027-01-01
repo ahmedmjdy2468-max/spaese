@@ -199,9 +199,16 @@ const startScene = (): void => {
     dirty = true;
   });
 
-  /** Resolution follows the measured frame time, because ray tracing cost varies widely between devices. */
-  let sharp = Math.min(window.devicePixelRatio || 1, 1.5);
+  /** Resolution starts low and follows the measured frame time, because ray tracing cost varies widely between devices. */
+  const FLOOR = 0.34;
+  const STILL = Math.min(window.devicePixelRatio || 1, 1);
+  let sharp = 0.5;
+  let ceiling = Math.min(window.devicePixelRatio || 1, 1.5);
   let slow = 0;
+  let easy = 0;
+  let every = 1;
+  let moved = 0;
+  let count = 0;
   const resize = (): void => {
     const w = Math.round(canvas.clientWidth * sharp);
     const h = Math.round(canvas.clientHeight * sharp);
@@ -229,16 +236,36 @@ const startScene = (): void => {
     look.tilt += (scene.tilt - look.tilt) * ease;
     look.dist += (scene.dist - look.dist) * ease;
     look.turn += (scene.turn - look.turn) * ease;
+    if (moved && (moving || !paused)) {
+      sharp = moved;
+      moved = 0;
+      resize();
+    }
     if (!paused) {
       clock += dt / 1000;
-      slow = gap > 24 ? slow + 1 : Math.max(0, slow - 0.5);
-      if (slow > 8 && sharp > 0.3) {
-        sharp = Math.max(0.3, sharp * 0.78);
+      slow = gap > 24 ? slow + Math.min(gap / 24, 9) : Math.max(0, slow - 0.5);
+      easy = gap < 19 ? easy + 1 : 0;
+      if (slow > 10 && sharp > FLOOR) {
+        ceiling = sharp * 0.9;
+        sharp = Math.max(FLOOR, sharp * (gap > 120 ? 0.5 : 0.78));
+        slow = easy = 0;
+        resize();
+      } else if (slow > 20 && every < 4) {
+        every += 1;
         slow = 0;
+      } else if (easy > 24 && sharp < ceiling) {
+        sharp = Math.min(ceiling, sharp * 1.3);
+        slow = easy = 0;
         resize();
       }
+    } else if (!moving && !dirty && sharp < STILL) {
+      // A still frame is drawn once, so it can afford more detail than a moving one.
+      moved = sharp;
+      sharp = STILL;
+      resize();
     }
-    if (paused && !moving && !dirty) return;
+    count += 1;
+    if (!dirty && ((paused && !moving) || count % every)) return;
     draw();
     dirty = false;
   });

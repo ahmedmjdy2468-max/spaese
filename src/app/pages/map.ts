@@ -6,7 +6,7 @@ import { dateAr, esc, fmt, rich, trim } from '../../render/text.ts';
 import { $, $$, clamp, onMotionChange, reduced } from '../env.ts';
 import { AU_KM, placeOf, shapeOf } from '../orbit-math.ts';
 import { syncSaved } from '../saved.ts';
-import { addJob } from '../ticker.ts';
+import { addJob, onQuality, quality } from '../ticker.ts';
 
 /** Radius of the outermost orbit in map units. */
 const EDGE = 435;
@@ -75,6 +75,8 @@ export const start = (): void => {
   let hover: Body | null = null;
   let dirty = true;
   let shownAt = 0;
+  let visible = true;
+  let skip = false;
 
   /** `spread` runs from 0 (readable spacing) to 1 (true spacing), so the change can be animated. */
   const radius = (b: Body): number => CLEAR[b.i]! * (1 - spread) + (b.a / OUTER_AU) * EDGE * spread;
@@ -338,6 +340,8 @@ export const start = (): void => {
     cam.x += (aim.x - cam.x) * follow;
     cam.y += (aim.y - cam.y) * follow;
     cam.zoom += (aim.zoom - cam.zoom) * ease;
+    skip = quality() === 2 && !skip;
+    if (!visible || (skip && !dirty)) return;
     if (!playing && !moving && !dirty && Math.abs(cam.x + cam.y + cam.zoom - before) < 0.002) return;
     draw();
     dirty = false;
@@ -352,13 +356,15 @@ export const start = (): void => {
     if (!r.width) return;
     W = r.width;
     H = r.height;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, [2, 1.5, 1][quality()] ?? 1);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     place();
     draw();
   };
   new ResizeObserver(resize).observe(canvas);
+  onQuality(resize);
+  new IntersectionObserver((e) => (visible = e.at(-1)?.isIntersecting ?? true)).observe(canvas);
 
   const near = (x: number, y: number): Body | 'sun' | null => {
     let best: Body | null = null;

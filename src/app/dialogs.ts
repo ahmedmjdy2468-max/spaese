@@ -32,6 +32,8 @@ export const closeDialog = (dialog: HTMLDialogElement, restore = true): void => 
 export const setupDialogs = (): void => {
   for (const dialog of $$<HTMLDialogElement>('dialog')) {
     dialog.addEventListener('close', () => {
+      // The event arrives late: the dialog may already be showing something else.
+      if (dialog.open) return;
       syncLock();
       closers.get(dialog)?.();
       openers.get(dialog)?.focus({ preventScroll: true });

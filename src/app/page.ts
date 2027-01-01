@@ -88,7 +88,46 @@ const setupExplore = (): void => {
   window.addEventListener('scroll', () => panel.matches(':popover-open') && panel.hidePopover(), { passive: true });
 };
 
+/** Content that loads during a jump, such as the picture of the day, would leave the target in the wrong place. */
+const setupJumps = (): void => {
+  let release: (() => void) | null = null;
+  const hold = (target: HTMLElement): void => {
+    release?.();
+    const settled = new ResizeObserver(() => align());
+    let arrived = false;
+    const align = (): void => {
+      if (!arrived) return;
+      const margin = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + parseFloat(getComputedStyle(target).scrollMarginTop);
+      if (Math.abs(target.getBoundingClientRect().top - margin) > 8) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    };
+    const arrive = (): void => {
+      arrived = true;
+      align();
+    };
+    const user = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const stop = (): void => {
+      settled.disconnect();
+      window.removeEventListener('scrollend', arrive);
+      for (const t of user) window.removeEventListener(t, stop);
+      clearTimeout(timer);
+      release = null;
+    };
+    const timer = setTimeout(stop, 6000);
+    window.addEventListener('scrollend', arrive);
+    for (const t of user) window.addEventListener(t, stop, { passive: true });
+    settled.observe($('main'));
+    release = stop;
+  };
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="#"]');
+    if (!link || link.pathname !== location.pathname || link.hash.length < 2) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) hold(target);
+  });
+};
+
 export const setupPage = (): void => {
+  setupJumps();
   setupScroll();
   setupSpy();
   setupReveal();

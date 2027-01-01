@@ -14,12 +14,12 @@
 | andromeda | [heic2501a](https://esahubble.org/images/heic2501a/) | NASA, ESA, B. Williams (U. of Washington) |
 | whirlpool | [heic0506a](https://esahubble.org/images/heic0506a/) | NASA, ESA, S. Beckwith (STScI), Hubble Heritage Team (STScI/AURA) |
 | sombrero | [opo0328a](https://esahubble.org/images/opo0328a/) | NASA and the Hubble Heritage Team (STScI/AURA) |
-| antennae | [heic0615a](https://esahubble.org/images/heic0615a/) | NASA, ESA, Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration |
+| antennae | [heic0615a](https://esahubble.org/images/heic0615a/) | NASA, ESA, Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration; B. Whitmore, J. Long |
 | orion-nebula | [heic0601a](https://esahubble.org/images/heic0601a/) | NASA, ESA, M. Robberto (STScI/ESA), Hubble Orion Treasury Project Team |
 | carina-nebula | [weic2205a](https://esawebb.org/images/weic2205a/) | NASA, ESA, CSA, STScI |
 | pillars | [weic2216b](https://esawebb.org/images/weic2216b/) | NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI) |
 | horsehead | [heic1307a](https://esahubble.org/images/heic1307a/) | NASA, ESA, Hubble Heritage Team (AURA/STScI) |
-| crab-nebula | [heic0515a](https://esahubble.org/images/heic0515a/) | NASA, ESA, J. Hester and A. Loll (Arizona State University) |
+| crab-nebula | [heic0515a](https://esahubble.org/images/heic0515a/) | NASA, ESA, J. Hester and A. Loll (Arizona State University); D. De Martin (ESA/Hubble) |
 | ring-nebula | [GSFC e001464](https://images.nasa.gov/details/GSFC_20171208_Archive_e001464) | NASA, ESA, C.R. O’Dell, G.J. Ferland, W.J. Henney, M. Peimbert; LBT: D. Thompson |
 | sun | [PIA26681](https://images.nasa.gov/details/PIA26681) | NASA/GSFC/Solar Dynamics Observatory |
 | sirius | [heic0516a](https://esahubble.org/images/heic0516a/) | NASA, ESA, H. Bond (STScI), M. Barstow (University of Leicester) |
@@ -45,7 +45,7 @@
 | comets | [PIA02137](https://images.nasa.gov/details/PIA02137) | NASA/JPL-Caltech/UMD |
 | meteorites | [PIA07269](https://images.nasa.gov/details/PIA07269) | NASA/JPL/Cornell |
 | dark-matter | [GSFC e001983](https://images.nasa.gov/details/GSFC_20171208_Archive_e001983) | NASA, ESA, E. Jullo (JPL/LAM), P. Natarajan (Yale), J.-P. Kneib (LAM) |
-| dark-energy | [PIA17569](https://images.nasa.gov/details/PIA17569) | NASA/ESA/STScI |
+| dark-energy | [PIA17569](https://images.nasa.gov/details/PIA17569) | NASA, ESA, J. Lotz, M. Mountain, A. Koekemoer, HFF Team (STScI) |
 | exoplanets (رسم) | [PIA23690](https://images.nasa.gov/details/PIA23690) | NASA/Ames Research Center/Daniel Rutter |
 | trappist-1 (رسم) | [PIA22093](https://images.nasa.gov/details/PIA22093) | NASA/JPL-Caltech |
 | mars-exploration | [PIA24542](https://images.nasa.gov/details/PIA24542) | NASA/JPL-Caltech/MSSS |
